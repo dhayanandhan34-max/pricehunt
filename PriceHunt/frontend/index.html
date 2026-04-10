@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!--
+  PriceHunt - Frontend
+  FILE    : index.
+  PURPOSE : This is the FRONTEND — what the user sees in browser
+  HOW     : This file talks to the backend (app.py) using fetch() API
+  NOTE    : Make sure backend (app.py) is running first on port 5000!
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>PriceHunt India</title>
+<!-- Link to our CSS file -->
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ── NAV 1 ── -->
+<div class="nav1">
+  <div class="logo">Price<span>Hunt</span><sup>IN</sup></div>
+  <div class="nav-search">
+    <select class="search-cat" id="catSelect">
+      <option>All</option>
+      <option>Smartphones</option>
+      <option>Laptops</option>
+      <option>Audio</option>
+      <option>Televisions</option>
+      <option>Footwear</option>
+      <option>Beauty</option>
+      <option>Kitchen</option>
+      <option>Watches</option>
+    </select>
+    <div class="nav-search-inner">
+      <input type="text" id="searchInput" autocomplete="off"
+        placeholder="Search products, brands and more..."
+        oninput="onType()" onkeydown="onKey(event)"/>
+      <!-- Autocomplete Dropdown -->
+      <div id="suggestions"></div>
+    </div>
+    <button class="search-go" onclick="doSearch()">🔍</button>
+  </div>
+  <div class="nav-right">
+    <div>Hello, <span id="navName">Student</span><b>Account</b></div>
+    <div>Returns<b>&amp; Orders</b></div>
+    <div onclick="logout()" style="cursor:pointer;">🚪 <b>Logout</b></div>
+  </div>
+</div>
+
+<!-- ── NAV 2 ── -->
+<div class="nav2">
+  <div class="nav2-chip" onclick="qs('iPhone')">📱 iPhones</div>
+  <div class="nav2-chip" onclick="qs('Samsung')">📱 Samsung</div>
+  <div class="nav2-chip" onclick="qs('Redmi')">📱 Redmi</div>
+  <div class="nav2-chip" onclick="qs('Laptop')">💻 Laptops</div>
+  <div class="nav2-chip" onclick="qs('Nike')">👟 Nike</div>
+  <div class="nav2-chip" onclick="qs('Adidas')">👟 Adidas</div>
+  <div class="nav2-chip" onclick="qs('boAt')">🎧 boAt</div>
+  <div class="nav2-chip" onclick="qs('Sony')">🎧 Sony</div>
+  <div class="nav2-chip" onclick="qs('Kurta')">👗 Kurta</div>
+  <div class="nav2-chip" onclick="qs('Jeans')">👖 Jeans</div>
+  <div class="nav2-chip" onclick="qs('Lipstick')">💄 Lipstick</div>
+  <div class="nav2-chip" onclick="qs('Watch')">⌚ Watches</div>
+  <div class="nav2-chip" onclick="qs('TV')">📺 Smart TVs</div>
+  <div class="nav2-chip" onclick="qs('Mixer')">🥣 Kitchen</div>
+</div>
+
+<!-- ── HERO BANNER ── -->
+<div class="hero-banner">
+  <h1>Compare Prices. <span>Save More.</span></h1>
+  <p>Find the cheapest price across 9 stores — Amazon, Flipkart, Meesho, Myntra & more</p>
+  <div class="stores-strip">
+    <div class="store-badge">📦 Amazon</div>
+    <div class="store-badge">🛒 Flipkart</div>
+    <div class="store-badge">🛍️ Meesho</div>
+    <div class="store-badge">👗 Myntra</div>
+    <div class="store-badge">🧢 Ajio</div>
+    <div class="store-badge">💄 Nykaa</div>
+    <div class="store-badge">🖥️ Croma</div>
+    <div class="store-badge">⚡ Snapdeal</div>
+    <div class="store-badge">🏪 Local Store</div>
+  </div>
+</div>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="layout">
+
+  <!-- SIDEBAR FILTERS -->
+  <div class="sidebar" id="sidebar" style="display:none;">
+    <div class="side-title">Filter Results</div>
+
+    <div class="filter-block">
+      <div class="filter-block-title">Price Range</div>
+      <div class="price-row">
+        <input class="price-inp" id="fMin" type="number" placeholder="Min ₹"/>
+        <span>–</span>
+        <input class="price-inp" id="fMax" type="number" placeholder="Max ₹"/>
+      </div>
+      <button class="go-btn" onclick="applyFilters()">Go</button>
+    </div>
+
+    <div class="filter-block">
+      <div class="filter-block-title">Customer Rating</div>
+      <div class="rat-opts">
+        <label class="rat-opt"><input type="radio" name="fR" value="0" checked/><span class="amz-stars">★★★★★</span> All</label>
+        <label class="rat-opt"><input type="radio" name="fR" value="4"/><span class="amz-stars">★★★★</span>☆ 4★ & Up</label>
+        <label class="rat-opt"><input type="radio" name="fR" value="4.3"/><span class="amz-stars">★★★★</span>½ 4.3★ & Up</label>
+        <label class="rat-opt"><input type="radio" name="fR" value="4.5"/><span class="amz-stars">★★★★★</span> 4.5★ Only</label>
+      </div>
+    </div>
+
+    <div class="filter-block">
+      <div class="filter-block-title">Stores</div>
+      <div class="chk-list" id="storeChks"></div>
+    </div>
+
+    <div class="filter-block">
+      <div class="filter-block-title">Brands</div>
+      <div class="chk-list" id="brandChks"></div>
+    </div>
+
+    <button class="apply-filter-btn" onclick="applyFilters()">Apply Filters</button>
+    <span class="clear-link" onclick="clearFilters()">Clear all filters</span>
+  </div>
+
+  <!-- MAIN RESULTS AREA -->
+  <div class="main">
+    <!-- Empty State -->
+    <div class="empty-state" id="emptyState">
+      <div class="ei">🔍</div>
+      <h3>Search for any product above</h3>
+      <p>Compare prices across 9 stores and find the best deal</p>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div id="loadingState" style="display:none; text-align:center; padding:60px;">
+      <div class="spinner"></div>
+      <p style="color:#888; margin-top:14px;">Fetching prices from all stores...</p>
+    </div>
+
+    <!-- Result Area -->
+    <div id="resultArea" style="display:none;"></div>
+  </div>
+
+</div>
+
+<!-- Link to our JS file -->
+<script>
+// Check if user is logged in — if not, redirect to login page
+const phLoggedIn = localStorage.getItem('ph_loggedIn');
+if (!phLoggedIn) { window.location.href = 'login.html'; }
+
+// Show user's name in navbar
+const phName = localStorage.getItem('ph_name') || 'Student';
+document.getElementById('navName').textContent = phName;
+
+// Logout function
+function logout() {
+  localStorage.removeItem('ph_loggedIn');
+  localStorage.removeItem('ph_name');
+  localStorage.removeItem('ph_email');
+  window.location.href = 'login.html';
+}
+</script>
+<script src="script.js"></script>
+</body>
+</html>
